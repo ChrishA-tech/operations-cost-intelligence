@@ -1,0 +1,14 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt coverage
+      - run: coverage run --source=src/operations_cost_intelligence -m unittest discover -s tests -v
+      - run: coverage report --fail-under=75
+      - name: Live smoke (loud failure, no fallback)
+        run: PYTHONPATH=src python -m operations_cost_intelligence.cli --days 3 --out outputs-ci
