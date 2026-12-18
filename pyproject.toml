@@ -1,0 +1,11 @@
+[build-system]
+requires=["setuptools>=68"]
+build-backend="setuptools.build_meta"
+[project]
+name="operations-cost-intelligence"
+version="1.0.0"
+description="Live operations cost intelligence with DuckDB SQL, forecasting, anomaly and propensity-style modelling"
+requires-python=">=3.11"
+dependencies=["duckdb>=1.0"]
+[tool.setuptools.packages.find]
+where=["src"]

@@ -1,0 +1,45 @@
+{
+  "retrieved_at_utc": "2026-12-18T02:18:37.286292+00:00",
+  "sources": {
+    "carbon": "https://api.carbonintensity.org.uk/intensity/2026-12-04T02:00Z/2026-12-18T02:00Z",
+    "generation_mix": "https://api.carbonintensity.org.uk/generation",
+    "weather": "https://api.open-meteo.com/v1/forecast?latitude=53.41&longitude=-2.98&hourly=temperature_2m,wind_speed_10m,precipitation&past_days=14&forecast_days=1&timezone=UTC"
+  },
+  "rows": {
+    "carbon_periods": 673,
+    "weather_hours": 360,
+    "generation_mix_fuels": 9
+  },
+  "quality_gates": {
+    "rows_positive": true,
+    "periods_unique": true,
+    "actual_coverage_90pct": true,
+    "intensity_range_0_600": true,
+    "forecast_present": true
+  },
+  "forecast_backtest": {
+    "seasonal_naive_48": {
+      "n": 537,
+      "mae": 37.513966480446925,
+      "rmse": 50.84194297758071,
+      "bias": 3.636871508379888
+    },
+    "moving_average_48": {
+      "n": 581,
+      "mae": 28.998345345499494,
+      "rmse": 37.856158713383515,
+      "bias": 0.2668105643564626
+    }
+  },
+  "anomalies": {
+    "count": 0,
+    "threshold_z": 3.0,
+    "items": []
+  },
+  "propensity_high_intensity": {
+    "threshold_top_quartile": 225.5,
+    "auc_in_sample": 0.8224629907745119,
+    "note": "In-sample AUC on live window; propensity-style score, not a causal claim."
+  },
+  "cost_index_note": "Unitless index = actual intensity / 100. Not a tariff and not pounds."
+}
