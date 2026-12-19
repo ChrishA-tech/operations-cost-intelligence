@@ -3,3 +3,6 @@ class SourceError(RuntimeError):
 
 class QualityGateError(RuntimeError):
     """Raised when data quality gates fail."""
+
+class PowerBIError(RuntimeError):
+    """Raised when Power BI model inputs are missing or drift. No fallback."""

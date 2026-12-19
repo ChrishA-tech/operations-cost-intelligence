@@ -1,0 +1,55 @@
+{
+  "provenance": {
+    "pipeline_retrieved_at_utc": "2026-12-18T02:18:37.286292+00:00",
+    "sources": {
+      "carbon": "https://api.carbonintensity.org.uk/intensity/2026-12-04T02:00Z/2026-12-18T02:00Z",
+      "generation_mix": "https://api.carbonintensity.org.uk/generation",
+      "weather": "https://api.open-meteo.com/v1/forecast?latitude=53.41&longitude=-2.98&hourly=temperature_2m,wind_speed_10m,precipitation&past_days=14&forecast_days=1&timezone=UTC"
+    },
+    "note": "Star schema built from live pipeline outputs. Generation mix window matches the hourly window; see README for retrieval times when they differ."
+  },
+  "row_counts": {
+    "DimDate": 15,
+    "DimTime": 24,
+    "DimFuel": 9,
+    "FactHourly": 337,
+    "FactGenerationMix": 6057
+  },
+  "relationships": [
+    "FactHourly.DateKey -> DimDate.DateKey",
+    "FactHourly.HourKey -> DimTime.HourKey",
+    "FactGenerationMix.DateKey -> DimDate.DateKey",
+    "FactGenerationMix.HourKey -> DimTime.HourKey",
+    "FactGenerationMix.FuelKey -> DimFuel.FuelKey"
+  ],
+  "measures": [
+    "Avg Actual Intensity",
+    "Avg Forecast Intensity",
+    "Forecast MAE",
+    "Forecast Bias",
+    "Avg Cost Index",
+    "Hours",
+    "High Intensity Hours",
+    "High Intensity Share",
+    "Avg Temperature C",
+    "Avg Wind Speed kmh",
+    "Renewable Share %",
+    "Wind Share %",
+    "Gas Share %",
+    "Mix Periods"
+  ],
+  "mirror_metrics": {
+    "avg_actual_intensity": 167.473,
+    "avg_forecast_intensity": 168.411,
+    "forecast_mae": 11.2968,
+    "forecast_bias": 3.5698,
+    "hours": 337,
+    "high_intensity_hours": 131,
+    "hours_with_actual": 315,
+    "renewable_share_pct": 45.0391,
+    "wind_share_pct": 35.0611,
+    "gas_share_pct": 36.445,
+    "mix_periods": 673
+  },
+  "honest_limit": "Structure-validated by tests and mirror metrics. Not opened in Power BI Desktop in this environment. Set the DataFolder parameter to the local powerbi/data path before refresh."
+}

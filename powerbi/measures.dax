@@ -1,0 +1,41 @@
+-- Intensity
+Avg Actual Intensity = AVERAGE ( FactHourly[ActualIntensity] )
+
+-- Intensity
+Avg Forecast Intensity = AVERAGE ( FactHourly[ForecastIntensity] )
+
+-- Forecast quality
+Forecast MAE = AVERAGEX ( FactHourly, ABS ( FactHourly[ForecastIntensity] - FactHourly[ActualIntensity] ) )
+
+-- Forecast quality
+Forecast Bias = AVERAGE ( FactHourly[ForecastError] )
+
+-- Intensity
+Avg Cost Index = AVERAGE ( FactHourly[CostIndex] )
+
+-- Coverage
+Hours = COUNTROWS ( FactHourly )
+
+-- Intensity
+High Intensity Hours = CALCULATE ( COUNTROWS ( FactHourly ), FactHourly[ActualIntensity] >= 200 )
+
+-- Intensity
+High Intensity Share = DIVIDE ( [High Intensity Hours], [Hours] )
+
+-- Weather
+Avg Temperature C = AVERAGE ( FactHourly[TemperatureC] )
+
+-- Weather
+Avg Wind Speed kmh = AVERAGE ( FactHourly[WindKmh] )
+
+-- Generation mix
+Renewable Share % = DIVIDE ( CALCULATE ( SUM ( FactGenerationMix[Percent] ), DimFuel[IsRenewable] = TRUE () ), [Mix Periods] )
+
+-- Generation mix
+Wind Share % = DIVIDE ( CALCULATE ( SUM ( FactGenerationMix[Percent] ), DimFuel[Fuel] = "wind" ), [Mix Periods] )
+
+-- Generation mix
+Gas Share % = DIVIDE ( CALCULATE ( SUM ( FactGenerationMix[Percent] ), DimFuel[Fuel] = "gas" ), [Mix Periods] )
+
+-- Generation mix
+Mix Periods = DISTINCTCOUNT ( FactGenerationMix[PeriodStart] )

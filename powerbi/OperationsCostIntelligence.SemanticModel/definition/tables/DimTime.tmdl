@@ -1,0 +1,42 @@
+table DimTime
+	lineageTag: dcf204e2-bfc9-568a-a709-3b095ab69cdc
+
+	column HourKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: HourKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hour
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column HourLabel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: HourLabel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Daypart
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Daypart
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimTime = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(DataFolder & "\dim_time.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"HourKey", Int64.Type}, {"Hour", Int64.Type}, {"HourLabel", type text}, {"Daypart", type text}})
+			in
+				Typed
+
+		annotation PBI_ResultType = Table

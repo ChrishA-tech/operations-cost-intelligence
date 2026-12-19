@@ -1,0 +1,84 @@
+table FactHourly
+	lineageTag: 47b557bb-1125-5699-bf8d-e15f09af1b14
+
+	column DateKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column HourKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: HourKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column HourStart
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: HourStart
+
+		annotation SummarizationSetBy = Automatic
+
+	column ActualIntensity
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ActualIntensity
+
+		annotation SummarizationSetBy = Automatic
+
+	column ForecastIntensity
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ForecastIntensity
+
+		annotation SummarizationSetBy = Automatic
+
+	column ForecastError
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ForecastError
+
+		annotation SummarizationSetBy = Automatic
+
+	column CostIndex
+		dataType: double
+		summarizeBy: none
+		sourceColumn: CostIndex
+
+		annotation SummarizationSetBy = Automatic
+
+	column TemperatureC
+		dataType: double
+		summarizeBy: none
+		sourceColumn: TemperatureC
+
+		annotation SummarizationSetBy = Automatic
+
+	column WindKmh
+		dataType: double
+		summarizeBy: none
+		sourceColumn: WindKmh
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrecipitationMm
+		dataType: double
+		summarizeBy: none
+		sourceColumn: PrecipitationMm
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactHourly = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(DataFolder & "\fact_hourly.csv"),[Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"DateKey", Int64.Type}, {"HourKey", Int64.Type}, {"HourStart", type datetime}, {"ActualIntensity", type number}, {"ForecastIntensity", type number}, {"ForecastError", type number}, {"CostIndex", type number}, {"TemperatureC", type number}, {"WindKmh", type number}, {"PrecipitationMm", type number}})
+			in
+				Typed
+
+		annotation PBI_ResultType = Table

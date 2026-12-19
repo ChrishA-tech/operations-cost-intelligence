@@ -1,0 +1,49 @@
+table FactGenerationMix
+	lineageTag: c6dc3f46-c4b5-5fe1-8d5f-27b48f63c1a7
+
+	column DateKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column HourKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: HourKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column PeriodStart
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: PeriodStart
+
+		annotation SummarizationSetBy = Automatic
+
+	column FuelKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: FuelKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Percent
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Percent
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactGenerationMix = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(DataFolder & "\fact_generation_mix.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"DateKey", Int64.Type}, {"HourKey", Int64.Type}, {"PeriodStart", type datetime}, {"FuelKey", Int64.Type}, {"Percent", type number}})
+			in
+				Typed
+
+		annotation PBI_ResultType = Table

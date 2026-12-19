@@ -1,6 +1,6 @@
 # Operations Cost Intelligence
 
-Live operations cost intelligence for GB electricity carbon intensity, joined with Liverpool weather in DuckDB SQL, with data quality gates, forecasting backtests, anomaly detection, a propensity-style high-intensity model, Power BI-ready CSV exports and a plain HTML dashboard.
+Live operations cost intelligence for GB electricity carbon intensity, joined with Liverpool weather in DuckDB SQL, with data quality gates, forecasting backtests, anomaly detection, a propensity-style high-intensity model, Power BI-ready CSV exports, a Power BI semantic model (star schema, DAX measures, TMDL and PBIP project files) and a plain HTML dashboard.
 
 [![CI](https://github.com/ChrishA-tech/operations-cost-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/ChrishA-tech/operations-cost-intelligence/actions/workflows/ci.yml)
 
@@ -9,7 +9,7 @@ Live operations cost intelligence for GB electricity carbon intensity, joined wi
 | Source | Endpoint | Grain |
 |---|---|---|
 | Carbon Intensity API (National Energy System Operator) | `https://api.carbonintensity.org.uk/intensity/{from}/{to}` | Half-hourly forecast and actual intensity, gCO2/kWh |
-| Carbon Intensity API | `https://api.carbonintensity.org.uk/generation` | Latest generation mix by fuel, percent |
+| Carbon Intensity API | `https://api.carbonintensity.org.uk/generation/{from}/{to}` | Half-hourly generation mix by fuel, percent |
 | Open-Meteo | `https://api.open-meteo.com/v1/forecast` | Hourly temperature, wind and precipitation for Liverpool |
 
 Data is fetched live at run time. Source URLs and retrieval timestamp are written to `outputs/summary.json` on every run. There is no fallback data: if a source fails or its schema drifts, the run fails loudly with a named error.
@@ -28,7 +28,7 @@ Run twice with identical headline metrics.
 | Moving average forecast backtest (48 periods) | MAE 29.00, RMSE 37.86, n=581 |
 | Anomalies at z-score 3.0 or above | 0 |
 | Propensity-style high-intensity model | In-sample AUC 0.822, top-quartile threshold 225.5 gCO2/kWh |
-| Tests | 10 passed, 80 percent coverage |
+| Tests | 18 passed, 88 percent coverage (including Power BI model tests) |
 
 ## What it does
 
@@ -57,11 +57,66 @@ Run twice with identical headline metrics.
 - The cost index is unitless (actual intensity divided by 100). It is not a tariff, not pounds, and must not be read as money saved or spent.
 - Carbon intensity is GB-wide while weather is Liverpool point data. The join is an operational proxy, not a local grid measurement.
 
+## Power BI semantic model
+
+The `powerbi/` folder is a Power BI project built from the live pipeline
+outputs by `python -m operations_cost_intelligence.powerbi`:
+
+- Star schema in `powerbi/data/`: DimDate (contiguous, for time
+  intelligence), DimTime, DimFuel, FactHourly and FactGenerationMix,
+  with validated keys, foreign keys and mix percentages summing to 100
+  per period.
+- `OperationsCostIntelligence.pbip` with SemanticModel in TMDL format:
+  typed Power Query partitions, 5 single-direction relationships and a
+  DataFolder parameter pointing at the star schema CSV files.
+- 14 DAX measures in a _Measures table (intensity, forecast MAE and
+  bias, cost index, high-intensity share, weather, renewable, wind and
+  gas share), copied readably to `powerbi/measures.dax`.
+- `powerbi/manifest.json` records row counts, provenance and mirror
+  metrics computed in Python, so the DAX logic is verified by tests
+  without Power BI Desktop.
+
+Verified build, 19 December 2026: DimDate 15 rows, DimTime 24, DimFuel 9,
+FactHourly 337 hours (315 with actual intensity), FactGenerationMix
+6,057 rows over 673 half-hour periods. Mirror metrics: average actual
+intensity 167.5 gCO2/kWh, forecast MAE 11.30, bias 3.57, renewable
+share 45.0 percent, wind 35.1 percent, gas 36.4 percent. Hourly facts
+come from the verified live run retrieved 18 December 2026 02:18 UTC;
+the generation mix for the same window was retrieved live on
+19 December 2026 19:35 UTC from the ranged endpoint.
+
+Honest limits: the model is structure-validated by tests and mirror
+metrics. It has not been opened in Power BI Desktop in this
+environment, so set the DataFolder parameter to the local
+`powerbi/data` path and refresh in Desktop before claiming a working
+report. The report page is a blank Overview page ready for visuals.
+
+Error analysis for this layer:
+
+- The latest-only generation endpoint returned an empty object on
+  19 December 2026 while the ranged endpoint returned full data. The
+  pipeline now uses the ranged endpoint and still fails loudly on
+  empty or drifting payloads, with no fallback data.
+- 22 hourly rows have no actual intensity (unsettled periods). They are
+  kept as blanks so DAX averages ignore them instead of treating them
+  as zero, and the manifest counts hours with actual separately.
+- Renewable share must divide summed renewable percent by mix periods.
+  Averaging renewable rows directly understates it, because each period
+  has several renewable fuels. The mirror metric caught this.
+
+## AWS deployment
+
+Plan only, nothing deployed: see
+[docs/aws-deployment-plan.md](docs/aws-deployment-plan.md). Lambda,
+EventBridge, S3 and Athena design with cost shape, approval checklist
+and teardown. No AWS account has been used and no spend incurred.
+
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 PYTHONPATH=src python -m operations_cost_intelligence.cli --days 14 --out outputs
+PYTHONPATH=src python -m operations_cost_intelligence.powerbi --outputs outputs --out powerbi
 ```
 
 Tests:

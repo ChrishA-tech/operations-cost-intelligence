@@ -24,7 +24,7 @@ def run(out_dir="outputs", days=14, fetchers=None):
     if fetchers:
         carbon,carbon_url=fetchers["carbon"](); mix,mix_url=fetchers["mix"](); weather,weather_url=fetchers["weather"]()
     else:
-        carbon,carbon_url=carbon_rows(days=days); mix,mix_url=generation_mix(); weather,weather_url=weather_rows(past_days=days)
+        carbon,carbon_url=carbon_rows(days=days); mix,mix_url=generation_mix(days=days); weather,weather_url=weather_rows(past_days=days)
     gates=quality_gates(carbon)
     out=Path(out_dir); out.mkdir(parents=True,exist_ok=True)
     con=duckdb.connect(str(out/"operations.duckdb"))
@@ -67,7 +67,7 @@ def run(out_dir="outputs", days=14, fetchers=None):
         threshold=None; prop={"auc":float("nan"),"weights":[],"scores":[]}
     summary={"retrieved_at_utc":retrieved,
       "sources":{"carbon":carbon_url,"generation_mix":mix_url,"weather":weather_url},
-      "rows":{"carbon_periods":len(carbon),"weather_hours":len(weather),"generation_mix_fuels":len(mix)},
+      "rows":{"carbon_periods":len(carbon),"weather_hours":len(weather),"generation_mix_rows":len(mix),"generation_mix_fuels":len({r['fuel'] for r in mix})},
       "quality_gates":gates,
       "forecast_backtest":{"seasonal_naive_48":seasonal,"moving_average_48":moving},
       "anomalies":{"count":len(anomalies),"threshold_z":3.0,"items":anomalies[:20]},
@@ -87,7 +87,8 @@ def run(out_dir="outputs", days=14, fetchers=None):
 
 def dashboard_html(summary,daily,mix):
     rows="".join(f"<tr><td>{d[0]}</td><td>{d[2]}</td><td>{d[3]}</td><td>{d[4]}</td><td>{d[5]}</td></tr>" for d in daily)
-    mixrows="".join(f"<tr><td>{m['fuel']}</td><td>{m['perc']}</td></tr>" for m in mix)
+    latest=max((m["period_start"] for m in mix),default=None)
+    mixrows="".join(f"<tr><td>{m['fuel']}</td><td>{m['perc']}</td></tr>" for m in mix if m["period_start"]==latest)
     s=summary["forecast_backtest"]["seasonal_naive_48"]
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <title>Operations Cost Intelligence</title>

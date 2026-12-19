@@ -1,0 +1,10 @@
+FuelKey,Fuel,FuelGroup,IsRenewable
+1,biomass,Renewable,true
+2,coal,Fossil,false
+3,gas,Fossil,false
+4,hydro,Renewable,true
+5,imports,Imports,false
+6,nuclear,Nuclear,false
+7,other,Other,false
+8,solar,Renewable,true
+9,wind,Renewable,true

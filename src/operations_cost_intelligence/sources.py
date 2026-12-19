@@ -39,13 +39,33 @@ def carbon_rows(days=14, now=None, fetch=fetch_json):
             raise SourceError(f"carbon intensity schema drift: {item!r}") from exc
     return rows, url
 
-def generation_mix(fetch=fetch_json):
-    url=f"{CARBON}/generation"
-    payload=fetch(url); data=payload.get("data",{})
-    mix=data.get("generationmix")
-    if not isinstance(mix,list) or not mix:
-        raise SourceError("generation mix schema drift")
-    return [{"period_start":data.get("from"),"fuel":m["fuel"],"perc":float(m["perc"])} for m in mix], url
+def generation_mix(days=14, now=None, fetch=fetch_json):
+    """Half-hourly generation mix over the window.
+
+    The latest-only /generation endpoint returned an empty object on
+    19 December 2026 while the ranged endpoint returned full data, so the
+    ranged form is used. It also gives a proper time-series fact table.
+    Empty or drifting payloads fail loudly; there is no fallback data.
+    """
+    now=now or datetime.now(timezone.utc)
+    end=now.replace(minute=0,second=0,microsecond=0)
+    start=end-timedelta(days=days)
+    fmt="%Y-%m-%dT%H:%MZ"
+    url=f"{CARBON}/generation/{start.strftime(fmt)}/{end.strftime(fmt)}"
+    payload=fetch(url); data=payload.get("data") if isinstance(payload,dict) else None
+    if not isinstance(data,list) or not data:
+        raise SourceError("generation mix schema drift: data list missing")
+    rows=[]
+    for item in data:
+        mix=item.get("generationmix") if isinstance(item,dict) else None
+        if not isinstance(mix,list) or not mix or not item.get("from"):
+            raise SourceError(f"generation mix schema drift: {item!r}")
+        for m in mix:
+            try:
+                rows.append({"period_start":item["from"],"fuel":m["fuel"],"perc":float(m["perc"])})
+            except Exception as exc:
+                raise SourceError(f"generation mix schema drift: {m!r}") from exc
+    return rows, url
 
 def weather_rows(lat=53.41, lon=-2.98, past_days=14, fetch=fetch_json):
     url=(f"{WEATHER}?latitude={lat}&longitude={lon}"

@@ -1,0 +1,4 @@
+expression DataFolder = "C:\\OperationsCostIntelligence\\powerbi\\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e589036a-da07-5df3-90e2-b2730e24c9c2
+
+	annotation PBI_ResultType = Text

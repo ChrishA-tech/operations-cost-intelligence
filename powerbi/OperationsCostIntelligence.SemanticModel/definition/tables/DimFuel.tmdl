@@ -1,0 +1,42 @@
+table DimFuel
+	lineageTag: ba6f0873-5728-55f8-a64b-b015992da712
+
+	column FuelKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: FuelKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fuel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Fuel
+
+		annotation SummarizationSetBy = Automatic
+
+	column FuelGroup
+		dataType: string
+		summarizeBy: none
+		sourceColumn: FuelGroup
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsRenewable
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: IsRenewable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimFuel = m
+		mode: import
+		source =
+			let
+				Source = Csv.Document(File.Contents(DataFolder & "\dim_fuel.csv"),[Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				Typed = Table.TransformColumnTypes(Promoted, {{"FuelKey", Int64.Type}, {"Fuel", type text}, {"FuelGroup", type text}, {"IsRenewable", type logical}})
+			in
+				Typed
+
+		annotation PBI_ResultType = Table

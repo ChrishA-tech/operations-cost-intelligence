@@ -1,0 +1,82 @@
+table _Measures
+	lineageTag: a577f583-0f29-5830-a09d-91abb72a3ad9
+
+	measure 'Avg Actual Intensity' = AVERAGE ( FactHourly[ActualIntensity] )
+		formatString: 0.0
+		displayFolder: Intensity
+		lineageTag: 46eef980-8cfe-5f9e-8c7b-20b602ff93cf
+
+	measure 'Avg Forecast Intensity' = AVERAGE ( FactHourly[ForecastIntensity] )
+		formatString: 0.0
+		displayFolder: Intensity
+		lineageTag: ee47c7fa-5608-5c47-8753-623e390edf96
+
+	measure 'Forecast MAE' = AVERAGEX ( FactHourly, ABS ( FactHourly[ForecastIntensity] - FactHourly[ActualIntensity] ) )
+		formatString: 0.00
+		displayFolder: Forecast quality
+		lineageTag: 2682d2eb-e6f3-5982-b32e-a201ae3d78a3
+
+	measure 'Forecast Bias' = AVERAGE ( FactHourly[ForecastError] )
+		formatString: 0.00
+		displayFolder: Forecast quality
+		lineageTag: 11875630-cc21-5a72-8208-401a9eb7412e
+
+	measure 'Avg Cost Index' = AVERAGE ( FactHourly[CostIndex] )
+		formatString: 0.000
+		displayFolder: Intensity
+		lineageTag: 438103b1-9330-5a3e-aede-bb77a8593b85
+
+	measure 'Hours' = COUNTROWS ( FactHourly )
+		formatString: #,##0
+		displayFolder: Coverage
+		lineageTag: 31e308f4-0ae5-54b1-89af-18c921e0421c
+
+	measure 'High Intensity Hours' = CALCULATE ( COUNTROWS ( FactHourly ), FactHourly[ActualIntensity] >= 200 )
+		formatString: #,##0
+		displayFolder: Intensity
+		lineageTag: c7cf8238-969a-54a3-ba84-d6dd85644b19
+
+	measure 'High Intensity Share' = DIVIDE ( [High Intensity Hours], [Hours] )
+		formatString: 0.0%
+		displayFolder: Intensity
+		lineageTag: c23f303f-5eb8-5ea0-8e8e-569e9ecb4c09
+
+	measure 'Avg Temperature C' = AVERAGE ( FactHourly[TemperatureC] )
+		formatString: 0.0
+		displayFolder: Weather
+		lineageTag: 3fa97f10-3ef4-5384-bf72-e08b7cad57da
+
+	measure 'Avg Wind Speed kmh' = AVERAGE ( FactHourly[WindKmh] )
+		formatString: 0.0
+		displayFolder: Weather
+		lineageTag: f147eea4-c102-5cd2-b48e-74a79736f2be
+
+	measure 'Renewable Share %' = DIVIDE ( CALCULATE ( SUM ( FactGenerationMix[Percent] ), DimFuel[IsRenewable] = TRUE () ), [Mix Periods] )
+		formatString: 0.0
+		displayFolder: Generation mix
+		lineageTag: 9692f0fb-8028-579c-95ba-7d8faabf12d2
+
+	measure 'Wind Share %' = DIVIDE ( CALCULATE ( SUM ( FactGenerationMix[Percent] ), DimFuel[Fuel] = "wind" ), [Mix Periods] )
+		formatString: 0.0
+		displayFolder: Generation mix
+		lineageTag: 5a5703e5-844e-599a-a455-5bc780957e4f
+
+	measure 'Gas Share %' = DIVIDE ( CALCULATE ( SUM ( FactGenerationMix[Percent] ), DimFuel[Fuel] = "gas" ), [Mix Periods] )
+		formatString: 0.0
+		displayFolder: Generation mix
+		lineageTag: 73f04f53-0001-5ead-a18d-338d72bf4b6e
+
+	measure 'Mix Periods' = DISTINCTCOUNT ( FactGenerationMix[PeriodStart] )
+		formatString: #,##0
+		displayFolder: Generation mix
+		lineageTag: 3fd44dd8-623f-529f-983e-8d5945066607
+
+	column Measure
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: [Measure]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Measure", "Measures" )

@@ -1,0 +1,19 @@
+relationship 521dae93-5569-5f74-9979-0bafe606bfcb
+	fromColumn: FactHourly.DateKey
+	toColumn: DimDate.DateKey
+
+relationship f8162b77-8f2b-5edc-b884-7843f7991c9b
+	fromColumn: FactHourly.HourKey
+	toColumn: DimTime.HourKey
+
+relationship 9c5190b3-0f22-524c-a124-d33ac1fbb6c2
+	fromColumn: FactGenerationMix.DateKey
+	toColumn: DimDate.DateKey
+
+relationship 510439a3-7984-59c7-af1c-755ea3be4c4a
+	fromColumn: FactGenerationMix.HourKey
+	toColumn: DimTime.HourKey
+
+relationship 553df6f7-f580-5723-b05c-2dee46ec639d
+	fromColumn: FactGenerationMix.FuelKey
+	toColumn: DimFuel.FuelKey
