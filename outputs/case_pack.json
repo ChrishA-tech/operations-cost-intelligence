@@ -1,0 +1,404 @@
+{
+  "retrieved_at_utc": "2026-12-20T03:37:49.855296+00:00",
+  "sources": {
+    "carbon": "https://api.carbonintensity.org.uk/intensity/2026-12-06T03:00Z/2026-12-20T03:00Z",
+    "generation_mix": "https://api.carbonintensity.org.uk/generation/2026-12-06T03:00Z/2026-12-20T03:00Z",
+    "weather": "https://api.open-meteo.com/v1/forecast?latitude=53.41&longitude=-2.98&hourly=temperature_2m,wind_speed_10m,precipitation&past_days=14&forecast_days=1&timezone=UTC"
+  },
+  "framing": "Independent consulting-style case on public live data. No client, no consultancy affiliation, no engagement.",
+  "transformations": "PySpark-style lazy DataFrame API in pure Python (spark_style.py). Not Apache Spark, not PySpark.",
+  "rows": {
+    "carbon_periods": 655,
+    "settled_periods": 611,
+    "unsettled_periods": 44,
+    "weather_hours": 360,
+    "periods_without_weather_match": 0,
+    "generation_mix_rows": 5895
+  },
+  "overall": {
+    "settled_periods": 611,
+    "avg_actual": 147.25,
+    "avg_forecast": 153.61,
+    "forecast_mae": 16.48,
+    "forecast_bias": 6.36,
+    "min_actual": 36,
+    "max_actual": 261
+  },
+  "hourly_profile": [
+    {
+      "hour": 0,
+      "avg_actual": 114.08,
+      "periods": 24
+    },
+    {
+      "hour": 1,
+      "avg_actual": 111.42,
+      "periods": 24
+    },
+    {
+      "hour": 2,
+      "avg_actual": 117.04,
+      "periods": 25
+    },
+    {
+      "hour": 3,
+      "avg_actual": 122.04,
+      "periods": 26
+    },
+    {
+      "hour": 4,
+      "avg_actual": 125.65,
+      "periods": 26
+    },
+    {
+      "hour": 5,
+      "avg_actual": 141.19,
+      "periods": 26
+    },
+    {
+      "hour": 6,
+      "avg_actual": 154.39,
+      "periods": 28
+    },
+    {
+      "hour": 7,
+      "avg_actual": 162.75,
+      "periods": 28
+    },
+    {
+      "hour": 8,
+      "avg_actual": 158.77,
+      "periods": 26
+    },
+    {
+      "hour": 9,
+      "avg_actual": 156.27,
+      "periods": 26
+    },
+    {
+      "hour": 10,
+      "avg_actual": 151.27,
+      "periods": 26
+    },
+    {
+      "hour": 11,
+      "avg_actual": 148.69,
+      "periods": 26
+    },
+    {
+      "hour": 12,
+      "avg_actual": 151.04,
+      "periods": 26
+    },
+    {
+      "hour": 13,
+      "avg_actual": 157.5,
+      "periods": 26
+    },
+    {
+      "hour": 14,
+      "avg_actual": 164.19,
+      "periods": 26
+    },
+    {
+      "hour": 15,
+      "avg_actual": 172.0,
+      "periods": 26
+    },
+    {
+      "hour": 16,
+      "avg_actual": 176.31,
+      "periods": 26
+    },
+    {
+      "hour": 17,
+      "avg_actual": 175.81,
+      "periods": 26
+    },
+    {
+      "hour": 18,
+      "avg_actual": 169.58,
+      "periods": 24
+    },
+    {
+      "hour": 19,
+      "avg_actual": 162.96,
+      "periods": 24
+    },
+    {
+      "hour": 20,
+      "avg_actual": 153.71,
+      "periods": 24
+    },
+    {
+      "hour": 21,
+      "avg_actual": 139.54,
+      "periods": 24
+    },
+    {
+      "hour": 22,
+      "avg_actual": 123.33,
+      "periods": 24
+    },
+    {
+      "hour": 23,
+      "avg_actual": 114.71,
+      "periods": 24
+    }
+  ],
+  "by_daypart": [
+    {
+      "daypart": "16-20 evening peak",
+      "avg_actual": 167.94,
+      "forecast_mae": 14.59,
+      "periods": 124
+    },
+    {
+      "daypart": "11-15 midday",
+      "avg_actual": 158.68,
+      "forecast_mae": 10.07,
+      "periods": 130
+    },
+    {
+      "daypart": "06-10 morning",
+      "avg_actual": 156.75,
+      "forecast_mae": 17.97,
+      "periods": 134
+    },
+    {
+      "daypart": "21-23 late evening",
+      "avg_actual": 125.86,
+      "forecast_mae": 25.1,
+      "periods": 72
+    },
+    {
+      "daypart": "00-05 overnight",
+      "avg_actual": 122.18,
+      "forecast_mae": 18.13,
+      "periods": 151
+    }
+  ],
+  "by_wind_band": [
+    {
+      "wind_band": "under 10 km/h",
+      "avg_actual": 179.58,
+      "avg_wind_kmh": 6.7,
+      "periods": 185
+    },
+    {
+      "wind_band": "10-19 km/h",
+      "avg_actual": 148.04,
+      "avg_wind_kmh": 14.2,
+      "periods": 272
+    },
+    {
+      "wind_band": "20-29 km/h",
+      "avg_actual": 107.01,
+      "avg_wind_kmh": 24.2,
+      "periods": 148
+    },
+    {
+      "wind_band": "30 km/h and above",
+      "avg_actual": 107.0,
+      "avg_wind_kmh": 31.0,
+      "periods": 6
+    }
+  ],
+  "by_intensity_index": [
+    {
+      "intensity_index": "low",
+      "avg_actual": 68.77,
+      "forecast_mae": 30.9,
+      "periods": 133
+    },
+    {
+      "intensity_index": "moderate",
+      "avg_actual": 127.01,
+      "forecast_mae": 16.66,
+      "periods": 256
+    },
+    {
+      "intensity_index": "high",
+      "avg_actual": 201.29,
+      "forecast_mae": 9.69,
+      "periods": 137
+    },
+    {
+      "intensity_index": "very high",
+      "avg_actual": 243.91,
+      "forecast_mae": 4.34,
+      "periods": 85
+    }
+  ],
+  "by_date": [
+    {
+      "date": "2026-12-06",
+      "avg_actual": 247.91,
+      "forecast_mae": 4.07,
+      "periods": 43
+    },
+    {
+      "date": "2026-12-07",
+      "avg_actual": 232.21,
+      "forecast_mae": 4.54,
+      "periods": 48
+    },
+    {
+      "date": "2026-12-08",
+      "avg_actual": 207.46,
+      "forecast_mae": 6.02,
+      "periods": 48
+    },
+    {
+      "date": "2026-12-09",
+      "avg_actual": 155.04,
+      "forecast_mae": 10.85,
+      "periods": 48
+    },
+    {
+      "date": "2026-12-10",
+      "avg_actual": 95.46,
+      "forecast_mae": 9.31,
+      "periods": 48
+    },
+    {
+      "date": "2026-12-11",
+      "avg_actual": 172.12,
+      "forecast_mae": 12.31,
+      "periods": 48
+    },
+    {
+      "date": "2026-12-12",
+      "avg_actual": 209.56,
+      "forecast_mae": 7.88,
+      "periods": 16
+    },
+    {
+      "date": "2026-12-13",
+      "avg_actual": 107.78,
+      "forecast_mae": 18.53,
+      "periods": 36
+    },
+    {
+      "date": "2026-12-14",
+      "avg_actual": 119.4,
+      "forecast_mae": 12.56,
+      "periods": 48
+    },
+    {
+      "date": "2026-12-15",
+      "avg_actual": 116.12,
+      "forecast_mae": 16.5,
+      "periods": 48
+    },
+    {
+      "date": "2026-12-16",
+      "avg_actual": 126.31,
+      "forecast_mae": 15.9,
+      "periods": 48
+    },
+    {
+      "date": "2026-12-17",
+      "avg_actual": 114.48,
+      "forecast_mae": 27.54,
+      "periods": 48
+    },
+    {
+      "date": "2026-12-18",
+      "avg_actual": 90.56,
+      "forecast_mae": 35.1,
+      "periods": 48
+    },
+    {
+      "date": "2026-12-19",
+      "avg_actual": 96.56,
+      "forecast_mae": 52.0,
+      "periods": 36
+    }
+  ],
+  "generation_mix_by_fuel": [
+    {
+      "fuel": "wind",
+      "avg_share_pct": 40.0,
+      "periods": 655
+    },
+    {
+      "fuel": "gas",
+      "avg_share_pct": 32.3,
+      "periods": 655
+    },
+    {
+      "fuel": "nuclear",
+      "avg_share_pct": 11.4,
+      "periods": 655
+    },
+    {
+      "fuel": "biomass",
+      "avg_share_pct": 7.5,
+      "periods": 655
+    },
+    {
+      "fuel": "imports",
+      "avg_share_pct": 5.3,
+      "periods": 655
+    },
+    {
+      "fuel": "other",
+      "avg_share_pct": 1.4,
+      "periods": 655
+    },
+    {
+      "fuel": "hydro",
+      "avg_share_pct": 1.2,
+      "periods": 655
+    },
+    {
+      "fuel": "solar",
+      "avg_share_pct": 0.9,
+      "periods": 655
+    },
+    {
+      "fuel": "coal",
+      "avg_share_pct": 0.0,
+      "periods": 655
+    }
+  ],
+  "impact": {
+    "scenario": "Hypothetical, labelled: move 1,000 kWh (1 MWh) of flexible load per day from the worst 4-hour window to the best, at this window's average intensities. Not a client figure.",
+    "best_window": {
+      "start_hour": 0,
+      "end_hour": 4,
+      "avg_actual_intensity": 116.14
+    },
+    "worst_window": {
+      "start_hour": 15,
+      "end_hour": 19,
+      "avg_actual_intensity": 173.42
+    },
+    "intensity_delta_gco2_per_kwh": 57.28,
+    "kg_co2_saved_per_mwh_shifted": 57.28,
+    "pct_below_worst_window": 33.0,
+    "kg_co2_saved_vs_overall_average_per_mwh": 31.11,
+    "tonnes_co2_per_year_if_daily": 20.91,
+    "annualisation_caveat": "The yearly figure repeats one live window 365 times. It is a sizing illustration, not a forecast: intensity varies by season, and shifting load at scale would itself move the window averages."
+  },
+  "error_analysis": {
+    "forecast_mae_gco2_per_kwh": 16.48,
+    "forecast_bias_gco2_per_kwh": 6.36,
+    "worst_forecast_date": "2026-12-19",
+    "worst_forecast_date_mae": 52.0,
+    "calm_vs_windy": {
+      "calm_band_avg_actual": 179.58,
+      "windiest_band": "30 km/h and above",
+      "windiest_band_avg_actual": 107.0
+    },
+    "notes": [
+      "Forecast bias smaller than the MAE means errors partly cancel on average but individual half-hours still miss; scheduling should use windows, not single periods.",
+      "Check period counts before trusting a band average: the windiest band can rest on very few periods in a calm window, and settled actuals arrive unevenly, so daily rows do not all carry a full 48 periods.",
+      "Unsettled periods have forecast but no actual yet. They are excluded from every actual average, never read as zero.",
+      "Carbon intensity is GB-wide while weather is Liverpool point data. Wind bands explain part of the pattern; they do not prove Liverpool wind caused GB intensity.",
+      "One live window cannot speak for other seasons. The recommendation is to re-run this pack on a rolling window before locking a schedule.",
+      "No price or tariff data is used, so no money saving is claimed. Carbon and cost can move in opposite directions."
+    ]
+  }
+}

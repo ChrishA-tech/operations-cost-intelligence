@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<rect width="1280" height="720" fill="#0f172a"/>
+<text x="48" y="58" font-family="Arial" font-size="34" font-weight="700" fill="#f8fafc">Operations Cost Intelligence - Overview</text>
+<text x="48" y="88" font-family="Arial" font-size="16" fill="#cbd5e1">Preview render from powerbi/data CSV files - not a Power BI Desktop screenshot</text>
+<rect x="48" y="112" width="278" height="110" rx="14" fill="#1e293b"/>
+<text x="72" y="148" font-family="Arial" font-size="16" fill="#94a3b8">Avg Actual Intensity</text>
+<text x="72" y="196" font-family="Arial" font-size="40" font-weight="700" fill="#f8fafc">167.5</text>
+<rect x="350" y="112" width="278" height="110" rx="14" fill="#1e293b"/>
+<text x="374" y="148" font-family="Arial" font-size="16" fill="#94a3b8">Forecast MAE</text>
+<text x="374" y="196" font-family="Arial" font-size="40" font-weight="700" fill="#f8fafc">11.30</text>
+<rect x="652" y="112" width="278" height="110" rx="14" fill="#1e293b"/>
+<text x="676" y="148" font-family="Arial" font-size="16" fill="#94a3b8">Renewable Share %</text>
+<text x="676" y="196" font-family="Arial" font-size="40" font-weight="700" fill="#f8fafc">45.0</text>
+<rect x="954" y="112" width="278" height="110" rx="14" fill="#1e293b"/>
+<text x="978" y="148" font-family="Arial" font-size="16" fill="#94a3b8">High Intensity Share</text>
+<text x="978" y="196" font-family="Arial" font-size="40" font-weight="700" fill="#f8fafc">38.9%</text>
+<rect x="48" y="248" width="760" height="300" rx="14" fill="#1e293b"/>
+<text x="72" y="286" font-family="Arial" font-size="20" font-weight="700" fill="#f8fafc">Actual vs forecast intensity by date</text>
+<polyline fill="none" stroke="#38bdf8" stroke-width="3" points="72.0,328.5 122.9,342.2 173.7,320.0 224.6,335.5 275.4,358.8 326.3,408.0 377.1,464.1 428.0,392.0 478.9,356.8 529.7,452.5 580.6,441.6 631.4,444.6 682.3,435.1 733.1,446.4 784.0,490.6"/>
+<polyline fill="none" stroke="#f59e0b" stroke-width="3" points="72.0,332.7 122.9,347.2 173.7,321.0 224.6,337.9 275.4,366.6 326.3,419.9 377.1,489.0 428.0,401.5 478.9,404.4 529.7,469.6 580.6,458.5 631.4,457.9 682.3,444.2 733.1,476.3 784.0,469.0"/>
+<text x="72" y="530" font-family="Arial" font-size="14" fill="#38bdf8">Actual</text><text x="140" y="530" font-family="Arial" font-size="14" fill="#f59e0b">Forecast</text>
+<rect x="832" y="248" width="400" height="300" rx="14" fill="#1e293b"/>
+<text x="856" y="286" font-family="Arial" font-size="20" font-weight="700" fill="#f8fafc">Average mix by fuel %</text>
+<text x="856" y="332" font-family="Arial" font-size="14" fill="#cbd5e1">gas</text>
+<rect x="970" y="316" width="191.3" height="20" rx="4" fill="#22c55e"/>
+<text x="1169.3" y="332" font-family="Arial" font-size="14" fill="#f8fafc">36.4</text>
+<text x="856" y="368" font-family="Arial" font-size="14" fill="#cbd5e1">wind</text>
+<rect x="970" y="352" width="184.1" height="20" rx="4" fill="#22c55e"/>
+<text x="1162.1" y="368" font-family="Arial" font-size="14" fill="#f8fafc">35.1</text>
+<text x="856" y="404" font-family="Arial" font-size="14" fill="#cbd5e1">nuclear</text>
+<rect x="970" y="388" width="59.2" height="20" rx="4" fill="#22c55e"/>
+<text x="1037.2" y="404" font-family="Arial" font-size="14" fill="#f8fafc">11.3</text>
+<text x="856" y="440" font-family="Arial" font-size="14" fill="#cbd5e1">biomass</text>
+<rect x="970" y="424" width="40.3" height="20" rx="4" fill="#22c55e"/>
+<text x="1018.3" y="440" font-family="Arial" font-size="14" fill="#f8fafc">7.7</text>
+<text x="856" y="476" font-family="Arial" font-size="14" fill="#cbd5e1">imports</text>
+<rect x="970" y="460" width="29.0" height="20" rx="4" fill="#22c55e"/>
+<text x="1007.0" y="476" font-family="Arial" font-size="14" fill="#f8fafc">5.5</text>
+<text x="856" y="512" font-family="Arial" font-size="14" fill="#cbd5e1">other</text>
+<rect x="970" y="496" width="9.0" height="20" rx="4" fill="#22c55e"/>
+<text x="987.0" y="512" font-family="Arial" font-size="14" fill="#f8fafc">1.7</text>
+<text x="48" y="600" font-family="Arial" font-size="16" fill="#cbd5e1">Source: live pipeline outputs in powerbi/data - see powerbi/manifest.json for provenance and retrieval time.</text>
+<text x="48" y="632" font-family="Arial" font-size="16" fill="#94a3b8">Structure-validated PBIP report. Open in Power BI Desktop and refresh to verify visuals there.</text>
+</svg>

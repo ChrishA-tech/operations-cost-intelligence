@@ -85,7 +85,7 @@ outputs by `python -m operations_cost_intelligence.powerbi`:
   PBIR version file, page bounds, visual overlap, query roles and that
   every measure and column reference exists in the model.
 
-![Power BI Overview preview](docs/powerbi-overview-preview.png)
+![Power BI Overview preview](docs/powerbi-overview-preview.svg)
 
 Preview render from the `powerbi/data` CSV files in the Overview
 layout, checked 22 December 2026. It is not a Power BI Desktop
