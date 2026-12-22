@@ -6,3 +6,11 @@ class QualityGateError(RuntimeError):
 
 class PowerBIError(RuntimeError):
     """Raised when Power BI model inputs are missing or drift. No fallback."""
+
+class AnalysisError(RuntimeError):
+    """Raised when a PySpark-style DataFrame plan cannot be resolved.
+
+    Examples: unknown column, duplicate output name, aggregate used in
+    select, or incomparable types in a comparison. Raised at action time
+    (collect, count, show), because transformations are lazy.
+    """
