@@ -97,6 +97,182 @@ M_TYPE = {"int64": "Int64.Type", "double": "type number",
           "string": "type text", "boolean": "type logical",
           "dateTime": "type datetime"}
 
+# Overview page visuals, 1280 by 720. Each entry: name, visual type,
+# x, y, width, height, query roles. A projection is ("measure", name),
+# ("column", table, column, display name) or
+# ("average", table, column, display name). Sort is (role, index,
+# direction) or None. Schema version matches reportVersionAtImport.
+VISUAL_SCHEMA = ("https://developer.microsoft.com/json-schemas/fabric/item/"
+                 "report/definition/visualContainer/2.2.0/schema.json")
+VISUALS = [
+    ("card_avg_actual_intensity", "card", 24, 24, 296, 110,
+     [("Values", [("measure", "Avg Actual Intensity")])], None),
+    ("card_forecast_mae", "card", 336, 24, 296, 110,
+     [("Values", [("measure", "Forecast MAE")])], None),
+    ("card_renewable_share", "card", 648, 24, 296, 110,
+     [("Values", [("measure", "Renewable Share %")])], None),
+    ("card_high_intensity_share", "card", 960, 24, 296, 110,
+     [("Values", [("measure", "High Intensity Share")])], None),
+    ("line_intensity_by_date", "lineChart", 24, 150, 808, 270,
+     [("Category", [("column", "DimDate", "Date", "Date")]),
+      ("Y", [("measure", "Avg Actual Intensity"),
+             ("measure", "Avg Forecast Intensity")])],
+     ("Category", 0, "Ascending")),
+    ("bar_mix_by_fuel", "clusteredBarChart", 848, 150, 408, 270,
+     [("Category", [("column", "DimFuel", "Fuel", "Fuel")]),
+      ("Y", [("average", "FactGenerationMix", "Percent", "Avg Mix %")])],
+     ("Y", 0, "Descending")),
+    ("column_intensity_by_hour", "clusteredColumnChart", 24, 436, 520, 260,
+     [("Category", [("column", "DimTime", "HourLabel", "Hour")]),
+      ("Y", [("measure", "Avg Actual Intensity")])],
+     ("Category", 0, "Ascending")),
+    ("table_daily_summary", "tableEx", 560, 436, 696, 260,
+     [("Values", [("column", "DimDate", "Date", "Date"),
+                  ("measure", "Avg Actual Intensity"),
+                  ("measure", "Forecast MAE"),
+                  ("measure", "Renewable Share %"),
+                  ("measure", "High Intensity Share")])],
+     ("Values", 0, "Ascending")),
+]
+VISUAL_ROLES = {
+    "card": {"Values"},
+    "lineChart": {"Category", "Y", "Series", "Tooltips"},
+    "clusteredBarChart": {"Category", "Y", "Series", "Tooltips"},
+    "clusteredColumnChart": {"Category", "Y", "Series", "Tooltips"},
+    "tableEx": {"Values"},
+}
+
+
+def _projection(spec, role):
+    kind = spec[0]
+    if kind == "measure":
+        field = {"Measure": {"Expression": {"SourceRef": {"Entity": "_Measures"}},
+                             "Property": spec[1]}}
+        projection = {"field": field, "queryRef": f"_Measures.{spec[1]}",
+                      "nativeQueryRef": spec[1], "displayName": spec[1]}
+    elif kind in ("column", "average"):
+        _, table, column, display = spec
+        column_field = {"Column": {
+            "Expression": {"SourceRef": {"Entity": table}},
+            "Property": column}}
+        if kind == "average":
+            field = {"Aggregation": {"Expression": column_field, "Function": 1}}
+            query_ref = f"Avg({table}.{column})"
+        else:
+            field, query_ref = column_field, f"{table}.{column}"
+        projection = {"field": field, "queryRef": query_ref,
+                      "nativeQueryRef": column, "displayName": display}
+    else:
+        raise PowerBIError(f"unknown projection kind: {kind}")
+    if role in ("Category", "Series"):
+        projection["active"] = True
+    return projection
+
+
+def _visual_json(spec, tab_order):
+    name, visual_type, x, y, width, height, roles, sort = spec
+    query_state = {role: {"projections": [_projection(p, role) for p in projs]}
+                   for role, projs in roles}
+    query = {"queryState": query_state}
+    if sort is not None:
+        role, index, direction = sort
+        query["sortDefinition"] = {
+            "sort": [{"field": query_state[role]["projections"][index]["field"],
+                      "direction": direction}],
+            "isDefaultSort": True,
+        }
+    return {
+        "$schema": VISUAL_SCHEMA,
+        "name": name,
+        "position": {"x": x, "y": y, "z": tab_order * 1000,
+                     "width": width, "height": height, "tabOrder": tab_order},
+        "visual": {
+            "visualType": visual_type,
+            "query": query,
+            "objects": {},
+            "drillFilterOtherVisuals": True,
+        },
+    }
+
+
+def _check_field(field, visual_name):
+    measure_names = {name for name, _, _, _ in MEASURES}
+    if "Measure" in field:
+        entity = field["Measure"]["Expression"]["SourceRef"].get("Entity")
+        prop = field["Measure"].get("Property")
+        if entity != "_Measures" or prop not in measure_names:
+            raise PowerBIError(
+                f"visual {visual_name} references unknown measure "
+                f"{entity}.{prop}")
+    elif "Column" in field:
+        entity = field["Column"]["Expression"]["SourceRef"].get("Entity")
+        prop = field["Column"].get("Property")
+        columns = {name for name, _ in TABLES.get(entity, [])}
+        if prop not in columns:
+            raise PowerBIError(
+                f"visual {visual_name} references unknown column "
+                f"{entity}.{prop}")
+    elif "Aggregation" in field:
+        if field["Aggregation"].get("Function") not in range(9):
+            raise PowerBIError(
+                f"visual {visual_name} has invalid aggregation function")
+        _check_field(field["Aggregation"]["Expression"], visual_name)
+    else:
+        raise PowerBIError(f"visual {visual_name} has unknown field shape")
+
+
+def validate_report(report_dir):
+    """PBIR structure check: version, page, visuals, layout, field refs.
+
+    Structure validation only. It does not prove Power BI Desktop renders
+    the report; that still needs a Desktop open and refresh.
+    """
+    definition = Path(report_dir) / "definition"
+    for required in ("version.json", "report.json",
+                     "pages/pages.json", "pages/Overview/page.json"):
+        if not (definition / required).exists():
+            raise PowerBIError(f"missing report definition file: {required}")
+    page = json.loads(
+        (definition / "pages" / "Overview" / "page.json").read_text())
+    page_width, page_height = page["width"], page["height"]
+    visual_files = sorted(
+        (definition / "pages" / "Overview" / "visuals").glob("*/visual.json"))
+    if not visual_files:
+        raise PowerBIError("Overview page has no visuals")
+    names, boxes = set(), []
+    for path in visual_files:
+        visual = json.loads(path.read_text())
+        name = visual.get("name")
+        if not name or name in names or name != path.parent.name:
+            raise PowerBIError(f"visual name mismatch or duplicate: {path}")
+        names.add(name)
+        pos = visual["position"]
+        if (pos["x"] < 0 or pos["y"] < 0 or pos["width"] <= 0
+                or pos["height"] <= 0
+                or pos["x"] + pos["width"] > page_width
+                or pos["y"] + pos["height"] > page_height):
+            raise PowerBIError(f"visual {name} sits outside the page")
+        for other_name, ox, oy, ow, oh in boxes:
+            if (pos["x"] < ox + ow and ox < pos["x"] + pos["width"]
+                    and pos["y"] < oy + oh and oy < pos["y"] + pos["height"]):
+                raise PowerBIError(f"visuals {name} and {other_name} overlap")
+        boxes.append((name, pos["x"], pos["y"], pos["width"], pos["height"]))
+        body = visual["visual"]
+        allowed = VISUAL_ROLES.get(body["visualType"])
+        if allowed is None:
+            raise PowerBIError(
+                f"visual {name} has unsupported type {body['visualType']}")
+        query_state = body["query"]["queryState"]
+        if not query_state or not set(query_state) <= allowed:
+            raise PowerBIError(
+                f"visual {name} has invalid query roles {sorted(query_state)}")
+        for role, bucket in query_state.items():
+            if not bucket.get("projections"):
+                raise PowerBIError(f"visual {name} role {role} is empty")
+            for projection in bucket["projections"]:
+                _check_field(projection["field"], name)
+    return True
+
 
 def _read_csv(path, required):
     if not path.exists():
@@ -352,6 +528,17 @@ def write_model(star, out_dir, provenance):
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.3.0/schema.json",
             "name": "Overview", "displayName": "Overview",
             "displayOption": "FitToPage", "height": 720, "width": 1280}, indent=2))
+    (report_dir / "definition" / "version.json").write_text(json.dumps({
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/versionMetadata/1.0.0/schema.json",
+        "version": "2.0.0"}, indent=2))
+    visuals_dir = (report_dir / "definition" / "pages" / "Overview"
+                   / "visuals")
+    for tab_order, spec in enumerate(VISUALS):
+        visual_dir = visuals_dir / spec[0]
+        visual_dir.mkdir(parents=True, exist_ok=True)
+        (visual_dir / "visual.json").write_text(
+            json.dumps(_visual_json(spec, tab_order), indent=2))
+    validate_report(report_dir)
     (out / "OperationsCostIntelligence.pbip").write_text(json.dumps({
         "version": "1.0",
         "artifacts": [{"report": {"path": "OperationsCostIntelligence.Report"}}],
@@ -363,11 +550,14 @@ def write_model(star, out_dir, provenance):
         "row_counts": {table: len(rows) for table, rows in star.items()},
         "relationships": [f"{a}.{b} -> {c}.{d}" for a, b, c, d in RELATIONSHIPS],
         "measures": [name for name, _, _, _ in MEASURES],
+        "visuals": [{"name": spec[0], "visual_type": spec[1]}
+                    for spec in VISUALS],
         "mirror_metrics": mirror_metrics(star),
-        "honest_limit": ("Structure-validated by tests and mirror metrics. "
-                         "Not opened in Power BI Desktop in this environment. "
-                         "Set the DataFolder parameter to the local powerbi/data "
-                         "path before refresh."),
+        "honest_limit": ("Structure-validated by tests and mirror metrics, "
+                         "including Overview visuals, layout bounds and field "
+                         "references. Not opened in Power BI Desktop in this "
+                         "environment. Set the DataFolder parameter to the "
+                         "local powerbi/data path before refresh."),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
     return manifest

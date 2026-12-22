@@ -38,6 +38,40 @@
     "Gas Share %",
     "Mix Periods"
   ],
+  "visuals": [
+    {
+      "name": "card_avg_actual_intensity",
+      "visual_type": "card"
+    },
+    {
+      "name": "card_forecast_mae",
+      "visual_type": "card"
+    },
+    {
+      "name": "card_renewable_share",
+      "visual_type": "card"
+    },
+    {
+      "name": "card_high_intensity_share",
+      "visual_type": "card"
+    },
+    {
+      "name": "line_intensity_by_date",
+      "visual_type": "lineChart"
+    },
+    {
+      "name": "bar_mix_by_fuel",
+      "visual_type": "clusteredBarChart"
+    },
+    {
+      "name": "column_intensity_by_hour",
+      "visual_type": "clusteredColumnChart"
+    },
+    {
+      "name": "table_daily_summary",
+      "visual_type": "tableEx"
+    }
+  ],
   "mirror_metrics": {
     "avg_actual_intensity": 167.473,
     "avg_forecast_intensity": 168.411,
@@ -51,5 +85,5 @@
     "gas_share_pct": 36.445,
     "mix_periods": 673
   },
-  "honest_limit": "Structure-validated by tests and mirror metrics. Not opened in Power BI Desktop in this environment. Set the DataFolder parameter to the local powerbi/data path before refresh."
+  "honest_limit": "Structure-validated by tests and mirror metrics, including Overview visuals, layout bounds and field references. Not opened in Power BI Desktop in this environment. Set the DataFolder parameter to the local powerbi/data path before refresh."
 }

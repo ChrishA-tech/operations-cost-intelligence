@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "card_avg_actual_intensity",
+  "position": {
+    "x": 24,
+    "y": 24,
+    "z": 0,
+    "width": 296,
+    "height": 110,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Actual Intensity"
+                }
+              },
+              "queryRef": "_Measures.Avg Actual Intensity",
+              "nativeQueryRef": "Avg Actual Intensity",
+              "displayName": "Avg Actual Intensity"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "drillFilterOtherVisuals": true
+  }
+}

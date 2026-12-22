@@ -8,7 +8,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 from operations_cost_intelligence.errors import PowerBIError
 from operations_cost_intelligence.powerbi import (
-    MEASURES, build, build_star, main, mirror_metrics, validate_star)
+    MEASURES, VISUALS, build, build_star, main, mirror_metrics,
+    validate_report, validate_star)
 from operations_cost_intelligence.sources import generation_mix
 from operations_cost_intelligence.errors import SourceError
 
@@ -93,6 +94,54 @@ class ModelFiles(unittest.TestCase):
             self.assertIn("Not opened in Power BI Desktop",
                           manifest["honest_limit"])
             json.loads((root / "OperationsCostIntelligence.pbip").read_text())
+
+    def test_build_writes_overview_visuals_within_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            outputs = self._outputs(tmp)
+            manifest = build(outputs_dir=outputs, out_dir=Path(tmp) / "powerbi")
+            report = (Path(tmp) / "powerbi"
+                      / "OperationsCostIntelligence.Report" / "definition")
+            version = json.loads((report / "version.json").read_text())
+            self.assertEqual(version["version"], "2.0.0")
+            visual_files = sorted(
+                (report / "pages" / "Overview" / "visuals").glob(
+                    "*/visual.json"))
+            self.assertEqual(len(visual_files), len(VISUALS))
+            self.assertEqual(len(manifest["visuals"]), len(VISUALS))
+            types = []
+            for path in visual_files:
+                visual = json.loads(path.read_text())
+                types.append(visual["visual"]["visualType"])
+                pos = visual["position"]
+                self.assertGreaterEqual(pos["x"], 0)
+                self.assertGreaterEqual(pos["y"], 0)
+                self.assertLessEqual(pos["x"] + pos["width"], 1280)
+                self.assertLessEqual(pos["y"] + pos["height"], 720)
+                self.assertTrue(
+                    visual["visual"]["query"]["queryState"])
+            self.assertEqual(types.count("card"), 4)
+            self.assertIn("lineChart", types)
+            self.assertIn("clusteredBarChart", types)
+            self.assertIn("clusteredColumnChart", types)
+            self.assertIn("tableEx", types)
+            self.assertTrue(validate_report(report.parent))
+
+    def test_validate_report_rejects_unknown_field(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            outputs = self._outputs(tmp)
+            build(outputs_dir=outputs, out_dir=Path(tmp) / "powerbi")
+            report = (Path(tmp) / "powerbi"
+                      / "OperationsCostIntelligence.Report")
+            visual_path = next((report / "definition" / "pages" / "Overview"
+                                / "visuals").glob("*/visual.json"))
+            visual = json.loads(visual_path.read_text())
+            role = next(iter(visual["visual"]["query"]["queryState"].values()))
+            role["projections"][0]["field"] = {"Measure": {
+                "Expression": {"SourceRef": {"Entity": "_Measures"}},
+                "Property": "No Such Measure"}}
+            visual_path.write_text(json.dumps(visual))
+            with self.assertRaises(PowerBIError):
+                validate_report(report)
 
     def test_missing_outputs_fail_loudly(self):
         with tempfile.TemporaryDirectory() as tmp:

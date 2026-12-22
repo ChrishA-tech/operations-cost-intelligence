@@ -1,6 +1,6 @@
 # Operations Cost Intelligence
 
-Live operations cost intelligence for GB electricity carbon intensity, joined with Liverpool weather in DuckDB SQL, with data quality gates, forecasting backtests, anomaly detection, a propensity-style high-intensity model, Power BI-ready CSV exports, a Power BI semantic model (star schema, DAX measures, TMDL and PBIP project files) and a plain HTML dashboard.
+Live operations cost intelligence for GB electricity carbon intensity, joined with Liverpool weather in DuckDB SQL, with data quality gates, forecasting backtests, anomaly detection, a propensity-style high-intensity model, Power BI-ready CSV exports, a Power BI semantic model (star schema, DAX measures, TMDL and PBIP project files), a plain HTML dashboard, a PySpark-style lazy DataFrame API in pure Python, and a consulting-style case pack built on it.
 
 [![CI](https://github.com/ChrishA-tech/operations-cost-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/ChrishA-tech/operations-cost-intelligence/actions/workflows/ci.yml)
 
@@ -72,9 +72,24 @@ outputs by `python -m operations_cost_intelligence.powerbi`:
 - 14 DAX measures in a _Measures table (intensity, forecast MAE and
   bias, cost index, high-intensity share, weather, renewable, wind and
   gas share), copied readably to `powerbi/measures.dax`.
-- `powerbi/manifest.json` records row counts, provenance and mirror
-  metrics computed in Python, so the DAX logic is verified by tests
-  without Power BI Desktop.
+- `powerbi/manifest.json` records row counts, provenance, visuals and
+  mirror metrics computed in Python, so the DAX logic is verified by
+  tests without Power BI Desktop.
+- Overview report page (1280 by 720) with 8 visuals in PBIR format,
+  one `visual.json` per visual: 4 KPI cards (Avg Actual Intensity,
+  Forecast MAE, Renewable Share %, High Intensity Share), a line chart
+  of actual versus forecast intensity by date, a bar chart of average
+  mix percent by fuel, a column chart of average actual intensity by
+  hour, and a daily summary table. The generator writes the visuals,
+  so rebuilding the project keeps them. `validate_report` checks the
+  PBIR version file, page bounds, visual overlap, query roles and that
+  every measure and column reference exists in the model.
+
+![Power BI Overview preview](docs/powerbi-overview-preview.png)
+
+Preview render from the `powerbi/data` CSV files in the Overview
+layout, checked 22 December 2026. It is not a Power BI Desktop
+screenshot: no Desktop is available in this environment.
 
 Verified build, 19 December 2026: DimDate 15 rows, DimTime 24, DimFuel 9,
 FactHourly 337 hours (315 with actual intensity), FactGenerationMix
@@ -85,11 +100,13 @@ come from the verified live run retrieved 18 December 2026 02:18 UTC;
 the generation mix for the same window was retrieved live on
 19 December 2026 19:35 UTC from the ranged endpoint.
 
-Honest limits: the model is structure-validated by tests and mirror
-metrics. It has not been opened in Power BI Desktop in this
-environment, so set the DataFolder parameter to the local
-`powerbi/data` path and refresh in Desktop before claiming a working
-report. The report page is a blank Overview page ready for visuals.
+Honest limits: the model and visuals are structure-validated by tests
+and mirror metrics. The project has not been opened in Power BI
+Desktop in this environment, so set the DataFolder parameter to the
+local `powerbi/data` path, refresh in Desktop and check each visual
+renders before claiming a working report. The first and last dates
+are partial days from the retrieval window, so daily averages for
+those dates rest on fewer hours.
 
 Error analysis for this layer:
 
@@ -104,6 +121,69 @@ Error analysis for this layer:
   Averaging renewable rows directly understates it, because each period
   has several renewable fuels. The mirror metric caught this.
 
+## Consulting-style case pack and PySpark-style transformations
+
+[docs/consulting-case-pack.md](docs/consulting-case-pack.md) is an
+independent, consulting-style case on public live data: problem
+statement, hypothesis tree, MECE issue tree, analysis plan with
+decision rules, a recommendation with quantified impact, and risks
+and next steps. There is no client, no consultancy affiliation and no
+engagement behind it, and no money saving is claimed because no
+tariff data is used.
+
+The analysis runs on `spark_style.py`, a small lazy DataFrame-style
+API in pure Python: `select`, `filter`, `withColumn`, `groupBy`,
+`agg` (avg, sum, count, min, max), `orderBy`, `when` expressions and
+actions (`collect`, `count`, `show`, `explain`). It is PySpark-style
+only. It is not Apache Spark and not PySpark: no JVM, no cluster, no
+distributed execution, no Spark dependency. Transformations build a
+plan and run nothing until an action; a callable source is not called
+before then. Null semantics follow Spark SQL: arithmetic and
+comparisons with null produce null, filter keeps only true rows,
+aggregates ignore nulls, ascending order puts nulls first and
+descending puts them last, and division by zero returns null.
+Differences are stated, not hidden: column validation happens at
+action time, groupBy output is deterministic first-seen order, and
+there is no join, so the carbon-to-weather join is plain Python
+before the lazy transformations take over. Unknown columns, duplicate
+output names and aggregates in select raise a named `AnalysisError`.
+
+Verified live run, 20 December 2026 03:37 UTC, 14-day window,
+retrieved from the Carbon Intensity API and Open-Meteo with source
+URLs and timestamp in `outputs/case_pack.json`:
+
+| Metric | Value |
+|---|---|
+| Carbon periods / settled with actual | 655 / 611 |
+| Average actual intensity | 147.25 gCO2/kWh (min 36, max 261) |
+| Best 4-hour window (UTC) | 00:00-04:00, 116.14 gCO2/kWh |
+| Worst 4-hour window (UTC) | 15:00-19:00, 173.42 gCO2/kWh |
+| Labelled scenario saving | 57.28 kg CO2 per MWh shifted, 33.0 percent below the worst window |
+| Forecast MAE / bias | 16.48 / 6.36 gCO2/kWh, worst date 19 December at MAE 52.0 |
+| Wind bands (Liverpool) | 179.58 gCO2/kWh under 10 km/h falling to 107.0 at 30 km/h and above (6 periods) |
+| Generation mix leaders | Wind 40.0 percent, gas 32.3 percent, nuclear 11.4 percent |
+| Tests | 49 passed (31 new for the lazy API and case pack) |
+
+Error analysis for this layer:
+
+- The first live run matched zero weather rows: carbon periods arrive
+  as `2026-12-20T03:30Z` while weather hours carry seconds,
+  `2026-12-20T03:00:00Z`, so whole-string comparison put every period
+  in the unknown wind band. The join key is now truncated to hour
+  grain on both sides, a zero-match join raises `AnalysisError`
+  instead of analysing silently, and regression tests pin both.
+- Forecast quality is marked mixed, not supported: average MAE is
+  small against the 57.28 gCO2/kWh window delta, but error
+  concentrates on single dates (52.0 MAE on 19 December), so the
+  recommendation steers by multi-hour windows and re-checks daily.
+- The 1 MWh per day scenario is a labelled hypothetical for sizing,
+  not a client load. The yearly figure repeats one window 365 times
+  and is an illustration, not a forecast. Shifting load at scale
+  would move the window averages themselves.
+- Settled actuals arrive unevenly (44 unsettled periods, daily rows
+  below a full 48), and the windiest band rests on 6 periods. Counts
+  travel with every average in the pack so thin evidence is visible.
+
 ## AWS deployment
 
 Plan only, nothing deployed: see
@@ -117,6 +197,7 @@ and teardown. No AWS account has been used and no spend incurred.
 pip install -r requirements.txt
 PYTHONPATH=src python -m operations_cost_intelligence.cli --days 14 --out outputs
 PYTHONPATH=src python -m operations_cost_intelligence.powerbi --outputs outputs --out powerbi
+PYTHONPATH=src python -m operations_cost_intelligence.case_pack --days 14
 ```
 
 Tests:
