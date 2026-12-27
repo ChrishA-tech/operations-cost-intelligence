@@ -28,7 +28,7 @@ Run twice with identical headline metrics.
 | Moving average forecast backtest (48 periods) | MAE 29.00, RMSE 37.86, n=581 |
 | Anomalies at z-score 3.0 or above | 0 |
 | Propensity-style high-intensity model | In-sample AUC 0.822, top-quartile threshold 225.5 gCO2/kWh |
-| Tests | 18 passed, 88 percent coverage (including Power BI model tests) |
+| Tests | 51 passed, 88 percent coverage (including Power BI model tests) |
 
 ## What it does
 
@@ -205,17 +205,6 @@ Tests:
 ```bash
 python -m unittest discover -s tests -v
 ```
-
-## Skills used
-
-| Skill | Used for |
-|---|---|
-| Career Ops truthfulness | Live metrics only, in-sample and unitless limits stated plainly |
-| ECC selected | Verification loop, error handling, quality gates |
-| Karpathy rules | Assumptions first, simplest complete build, loop until checks pass |
-| Ponytail | One dependency (DuckDB), stdlib models, no dashboard framework |
-| Elephant Goldfish | Challenge pass on baselines, anomaly threshold and AUC honesty |
-| Unslop and documents | README tables, normal hyphen, clean formatting |
 
 ## Licence
 
