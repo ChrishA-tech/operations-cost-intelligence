@@ -28,7 +28,7 @@ Run twice with identical headline metrics.
 | Moving average forecast backtest (48 periods) | MAE 29.00, RMSE 37.86, n=581 |
 | Anomalies at z-score 3.0 or above | 0 |
 | Propensity-style high-intensity model | In-sample AUC 0.822, top-quartile threshold 225.5 gCO2/kWh |
-| Tests | 51 passed, 88 percent coverage (including Power BI model tests) |
+| Tests | 58 passed, 88 percent coverage (including Power BI and venue integration tests) |
 
 ## What it does
 
@@ -190,6 +190,39 @@ Plan only, nothing deployed: see
 [docs/aws-deployment-plan.md](docs/aws-deployment-plan.md). Lambda,
 EventBridge, S3 and Athena design with cost shape, approval checklist
 and teardown. No AWS account has been used and no spend incurred.
+
+## Venue ticketing, EPOS and CRM integration layer
+
+`venue_integration.py` demonstrates the integration pattern between
+venue business systems: ticketing orders, EPOS (electronic point of
+sale) till transactions and CRM (customer relationship management)
+records are schema-validated, deduplicated and reconciled by customer,
+with duplicates, invalid records and customers missing from CRM sent
+to an exception queue for a human owner instead of being silently
+counted or dropped. Outputs are BI-ready: `venue_summary.json`,
+`venue_exceptions.csv`, `venue_bi_by_event.csv` and a plain
+`venue_dashboard.html`.
+
+Verified demo run, 29 December 2026, seed 7: 58 paid ticketing orders,
+151 tickets, ticketing revenue GBP 5,995.00, 81 EPOS transactions,
+EPOS revenue GBP 2,653.79, 25 matched customers of 40 CRM records and
+3 exceptions queued (one duplicate order, one ticketing customer and
+one EPOS customer missing from CRM, all planted). Refunded orders are
+excluded from revenue and tickets sold. Schema drift fails loudly
+with a named `VenueDataError`.
+
+Honest limits: the demo records are synthetic, deterministic and
+labelled synthetic in every output. This is not Momentus, Kappture or
+any real venue system, it holds no real customer data, and it is not
+a live venue deployment. Real use would replace the demo generator
+with authenticated API or file extracts from the system owners, with
+data protection review before any personal data is processed.
+
+Run it:
+
+```bash
+PYTHONPATH=src python -m operations_cost_intelligence.venue_integration --out outputs-venue
+```
 
 ## Run it
 
